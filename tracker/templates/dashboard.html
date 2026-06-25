@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+
+    <h1>Expense Tracker</h1>
+
+    <div class="card">
+        <h2>Total Income: ₹{{ income }}</h2>
+        <h2>Total Expense: ₹{{ expense }}</h2>
+        <h2>Balance: ₹{{ balance }}</h2>
+    </div>
+
+<div class="grid">
+
+    <form method="POST">
+        {% csrf_token %}
+        <h2>Add Income</h2>
+        {{ income_form.as_p }}
+        <button type="submit" name="add_income">Add Income</button>
+    </form>
+
+    <form method="POST">
+        {% csrf_token %}
+        <h2>Add Expense</h2> 
+        {{ expense_form.as_p }}
+        <button type="submit" name="add_expense" >Add Expense</button>
+    </form>
+
+    <div class="card">
+        <h2>Income History</h2>
+        <ul>
+            {% for income in incomes %}
+                <li>
+                    {{ income.source }} - ₹{{ income.amount }}
+                    <a href="{% url 'delete_income' income.id %}">Delete</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Expense History</h2>
+        <ul>
+            {% for expense in expenses %}
+                <li>
+                    {{ expense.category }} - ₹{{ expense.amount }} ({{ expense.description }})
+                    <a href="{% url 'delete_expense' expense.id %}">Delete</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    </div>
+    <!-- Chart -->
+    <div class="card chart-card">
+    <h2>Expense Analytics</h2>
+    <canvas id="expenseChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+    const labels = {{ chart_labels|safe }};
+    const data = {{ chart_data|safe }};
+
+    const ctx = document.getElementById('expenseChart');
+
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data
+            }]
+        }
+    });
+
+</script>
+
+</body>
+</html>
